@@ -15,7 +15,7 @@ import { ButtonModule } from 'primeng/button';
 import { DateTime } from 'luxon';
 import { ChartModule } from 'primeng/chart';
 import { TableModule } from 'primeng/table';
-import { ReportReqInterface } from '../../models/report.interface';
+import { IUpagrahasNKarakamshasResBody, ReportReqInterface } from '../../models/report.interface';
 import { ApiService } from '../../services/api.service';
 import { GeoapifyService } from '../../services/geoapify.service';
 import { GeoapifyFeature } from '../../models/geoapifyFeature.interface';
@@ -149,6 +149,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
     response = signal<BhavaLordAndShadBalaResBody | null>(null);
     d1Rows = signal<ChartRow[]>([]);
     d9Rows = signal<ChartRow[]>([]);
+    upagrahaRows = signal<ChartRow[]>([]);
     labels = signal<string[]>([
         'First house',
         'Second house',
@@ -180,7 +181,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
         '#d4f0ef',
     ]);
     generalEffects = signal<string[]>([]);
-    allUpagrahaEffects = signal<UpagrahasNKarakamshasResBody[]>([]);
+    allUpagrahaEffects = signal<IUpagrahasNKarakamshasResBody[]>([]);
     allKarakamshaResults = signal<KarakamshaResultsInterface[]>([]);
     zeroProportionHouse = signal<number>(0);
     proportionsObtained = signal<number[]>([]);
@@ -445,7 +446,32 @@ export default class ReportComponent implements OnInit, OnDestroy {
                         },
                     });
                     this.response.set(response.bhavaLordsResults);
-                    this.allUpagrahaEffects.set(response.upagrahaRes);
+                    this.upagrahaRows.set([
+                        { graha: 'Lagna', description: response.upagrahaRes.placements.ascendant },
+                        { graha: 'Dhuma', description: response.upagrahaRes.placements.dhuma },
+                        {
+                            graha: 'Vyatipata',
+                            description: response.upagrahaRes.placements.vyatipata,
+                        },
+                        {
+                            graha: 'Parivesha',
+                            description: response.upagrahaRes.placements.parivesha,
+                        },
+                        {
+                            graha: 'Indrachapa',
+                            description: response.upagrahaRes.placements.indrachapa,
+                        },
+                        {
+                            graha: 'Upaketu',
+                            description: response.upagrahaRes.placements.upaketu,
+                        },
+                        { graha: 'Gulika', description: response.upagrahaRes.placements.gulika },
+                        {
+                            graha: 'Pranapada',
+                            description: response.upagrahaRes.placements.pranapada,
+                        },
+                    ]);
+                    this.allUpagrahaEffects.set(response.upagrahaRes.upagrahaEffects);
                     setTimeout(() => {
                         this.effects()?.nativeElement?.scrollIntoView({
                             behavior: 'smooth',
