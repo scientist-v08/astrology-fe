@@ -1,10 +1,10 @@
 import {
     AllHouseEffectInterface,
-    BhavaEffectsInterface,
     BhavaEffectsReqBodyInterface,
     KarakamshaResultsInterface,
 } from './bhava-effects.interface';
 import { BhavaLordAndShadBalaResBody } from './bhava-lord-effects.interface';
+import { UpagrahasNKarakamshasResBody } from './upagrahas.interface';
 
 export interface ReportBhavaEffectsInterface {
     allHouseEffects: AllHouseEffectInterface[];
@@ -18,6 +18,7 @@ export interface ReportBhavaEffectsInterface {
 export interface ReportInterface {
     result: ReportBhavaEffectsInterface;
     bhavaLordsResults: BhavaLordAndShadBalaResBody;
+    upagrahaRes: UpagrahasNKarakamshasResBody[];
 }
 
 export interface ReportReqInterface {

@@ -186,44 +186,24 @@
     </div>
 </div>
 @if (allEffects().length > 0) {
-    <div class="app-card mt-4" #effectsContainer>
-        <h4 class="app-section-title">Rasi Chart: D1</h4>
-        <div class="app-table-wrap">
-            <p-table [value]="d1Rows()" showGridlines>
-                <ng-template #header>
-                    <tr>
-                        <th>Graha</th>
-                        <th>Placement / Description</th>
-                    </tr>
-                </ng-template>
-
-                <ng-template #body let-row>
-                    <tr>
-                        <td>{{ row.graha }}</td>
-                        <td>{{ row.description }}</td>
-                    </tr>
-                </ng-template>
-            </p-table>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 w-full mt-4" #effectsContainer>
+        <div class="app-card">
+            <h4 class="app-section-title">Rasi Chart: D1</h4>
+            <app-south-indian-chart
+                [placements]="d1Rows()"
+                title="Rasi Chart"
+                subtitle="D1"
+                [size]="340"
+            />
         </div>
-    </div>
-    <div class="app-card mt-4">
-        <h4 class="app-section-title">Navamsha: D9</h4>
-        <div class="app-table-wrap">
-            <p-table [value]="d9Rows()" showGridlines>
-                <ng-template #header>
-                    <tr>
-                        <th>Graha</th>
-                        <th>Placement / Description</th>
-                    </tr>
-                </ng-template>
-
-                <ng-template #body let-row>
-                    <tr>
-                        <td>{{ row.graha }}</td>
-                        <td>{{ row.description }}</td>
-                    </tr>
-                </ng-template>
-            </p-table>
+        <div class="app-card">
+            <h4 class="app-section-title">Navamsha: D9</h4>
+            <app-south-indian-chart
+                [placements]="d9Rows()"
+                title="Navamsha Chart"
+                subtitle="D9"
+                [size]="340"
+            />
         </div>
     </div>
     <div class="app-card mt-4">
@@ -526,6 +506,31 @@
                     </ng-template>
                 </p-table>
             </div>
+        </div>
+    </div>
+    <div class="app-card mt-4">
+        <h4 class="app-section-title">Upagraha effects obtained</h4>
+        <div class="app-table-wrap">
+            <p-table [value]="allUpagrahaEffects()" showGridlines>
+                <ng-template #header>
+                    <tr>
+                        <th>Upagraha</th>
+                        <th>Effects</th>
+                    </tr>
+                </ng-template>
+                <ng-template #body let-item>
+                    <tr>
+                        <td>{{ item.upagraha }}</td>
+                        <td>
+                            <ul class="list-disc m-2">
+                                @for (itemEffects of item.effects; track $index) {
+                                    <li>{{ itemEffects }}</li>
+                                }
+                            </ul>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
         </div>
     </div>
 }
