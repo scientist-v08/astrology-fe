@@ -101,7 +101,6 @@ export default class LoginComponent implements OnDestroy {
                 next: (res: AuthResponse) => {
                     this.router.navigate(['/astrology/houses']);
                     this.auth.isLoggingOut.set(false);
-                    this.auth.loggedIn.next(1);
                 },
                 error: (err: HttpErrorResponse) => {
                     let errorMsg = 'An unexpected error occurred';

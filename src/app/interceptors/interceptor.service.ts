@@ -1,22 +1,23 @@
-import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import {
+    HttpContextToken,
+    HttpErrorResponse,
+    HttpInterceptorFn,
+    HttpRequest,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 const RETRY_AFTER_REFRESH = new HttpContextToken<boolean>(() => false);
+const REFRESH_BUFFER_MS = 2 * 60 * 1000;
 
 function isAuthEndpoint(url: string): boolean {
-    return url.includes('/login') || url.includes('/refresh');
+    return url.includes('/login') || url.includes('/refresh') || url.includes('/logout');
 }
 
-function withAccessToken(req: Parameters<HttpInterceptorFn>[0]) {
+function withAccessToken(req: HttpRequest<unknown>): HttpRequest<unknown> {
     const authToken = localStorage.getItem('access_token');
-    if (!authToken) {
-        return req;
-    }
-    return req.clone({
-        setHeaders: { Authorization: `Bearer ${authToken}` },
-    });
+    return authToken ? req.clone({ setHeaders: { Authorization: `Bearer ${authToken}` } }) : req;
 }
 
 export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
@@ -26,9 +27,35 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
         return next(req);
     }
 
-    return next(withAccessToken(req)).pipe(
+    const refreshAndSend = (request: HttpRequest<unknown>) =>
+        authService.refreshTokens().pipe(
+            catchError((refreshErr) => {
+                if (!authService.isLoggingOut()) {
+                    authService.logout();
+                }
+                return throwError(() => refreshErr);
+            }),
+            switchMap(() =>
+                next(
+                    withAccessToken(
+                        request.clone({
+                            context: request.context.set(RETRY_AFTER_REFRESH, true),
+                        }),
+                    ),
+                ),
+            ),
+        );
+
+    const didPreemptiveRefresh =
+        authService.isLoggedIn() &&
+        !authService.isLoggingOut() &&
+        authService.isAccessTokenExpiringSoon(REFRESH_BUFFER_MS);
+
+    const request$ = didPreemptiveRefresh ? refreshAndSend(req) : next(withAccessToken(req));
+
+    return request$.pipe(
         catchError((err: HttpErrorResponse) => {
-            const alreadyRetried = req.context.get(RETRY_AFTER_REFRESH);
+            const alreadyRetried = didPreemptiveRefresh || req.context.get(RETRY_AFTER_REFRESH);
 
             if (err.status !== 401 || authService.isLoggingOut() || alreadyRetried) {
                 if (err.status === 401 && !authService.isLoggingOut() && alreadyRetried) {
@@ -37,21 +64,7 @@ export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
                 return throwError(() => err);
             }
 
-            return authService.refreshTokens().pipe(
-                switchMap(() =>
-                    next(
-                        withAccessToken(
-                            req.clone({
-                                context: req.context.set(RETRY_AFTER_REFRESH, true),
-                            }),
-                        ),
-                    ),
-                ),
-                catchError((refreshErr) => {
-                    authService.logout();
-                    return throwError(() => refreshErr);
-                }),
-            );
+            return refreshAndSend(req);
         }),
     );
 };

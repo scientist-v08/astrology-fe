@@ -25,8 +25,10 @@ import {
 } from '../../models/bhava-effects.interface';
 import { BhavaLordAndShadBalaResBody } from '../../models/bhava-lord-effects.interface';
 import { DecimalPipe } from '@angular/common';
+import { SouthIndianChartComponent } from '../../components/south-indian-chart/southIndianChart';
+import { UpagrahasNKarakamshasResBody } from '../../models/upagrahas.interface';
 
-interface ChartRow {
+export interface ChartRow {
     graha: string;
     description: string;
 }
@@ -41,6 +43,7 @@ interface ChartRow {
         ChartModule,
         TableModule,
         DecimalPipe,
+        SouthIndianChartComponent,
     ],
     templateUrl: './report.component.html',
 })
@@ -89,7 +92,20 @@ export default class ReportComponent implements OnInit, OnDestroy {
 
     placeSuggestions: GeoapifyFeature[] = [];
 
-    selectedPlace: GeoapifyFeature | null = null;
+    selectedPlace: GeoapifyFeature | null = {
+        properties: {
+            formatted: 'Bengaluru, KA, India',
+            lat: 12.9767936,
+            lon: 77.590082,
+            timezone: {
+                name: 'Asia/Kolkata',
+                offset_STD: '+05:30',
+                offset_DST: '+05:30',
+                offset_STD_seconds: 19800,
+                offset_DST_seconds: 19800,
+            },
+        },
+    };
 
     isLoadingPlaces = false;
     isSubmitting = false;
@@ -124,7 +140,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
         ]),
     });
 
-    placeControl = new FormControl('', {
+    placeControl = new FormControl('Bengaluru, KA, India', {
         nonNullable: true,
         validators: [Validators.required],
     });
@@ -164,6 +180,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
         '#d4f0ef',
     ]);
     generalEffects = signal<string[]>([]);
+    allUpagrahaEffects = signal<UpagrahasNKarakamshasResBody[]>([]);
     allKarakamshaResults = signal<KarakamshaResultsInterface[]>([]);
     zeroProportionHouse = signal<number>(0);
     proportionsObtained = signal<number[]>([]);
@@ -428,6 +445,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
                         },
                     });
                     this.response.set(response.bhavaLordsResults);
+                    this.allUpagrahaEffects.set(response.upagrahaRes);
                     setTimeout(() => {
                         this.effects()?.nativeElement?.scrollIntoView({
                             behavior: 'smooth',
@@ -442,6 +460,7 @@ export default class ReportComponent implements OnInit, OnDestroy {
                     this.zeroProportionHouse.set(0);
                     this.proportionsObtained.set([]);
                     this.allKarakamshaResults.set([]);
+                    this.allUpagrahaEffects.set([]);
                     this.data.set(undefined);
                     this.options.set(undefined);
                     this.response.set(null);
@@ -463,13 +482,27 @@ export default class ReportComponent implements OnInit, OnDestroy {
         this.zeroProportionHouse.set(0);
         this.proportionsObtained.set([]);
         this.allKarakamshaResults.set([]);
+        this.allUpagrahaEffects.set([]);
         this.data.set(undefined);
         this.options.set(undefined);
         this.d9Rows.set([]);
         this.d1Rows.set([]);
         this.response.set(null);
         this.days = [];
-        this.selectedPlace = null;
+        this.selectedPlace = {
+            properties: {
+                formatted: 'Bengaluru, KA, India',
+                lat: 12.9767936,
+                lon: 77.590082,
+                timezone: {
+                    name: 'Asia/Kolkata',
+                    offset_STD: '+05:30',
+                    offset_DST: '+05:30',
+                    offset_STD_seconds: 19800,
+                    offset_DST_seconds: 19800,
+                },
+            },
+        };
         this.placeSuggestions = [];
     }
 

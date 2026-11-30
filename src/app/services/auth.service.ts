@@ -22,8 +22,6 @@ export class AuthService {
     private refreshRequest$: Observable<AuthResponse> | null = null;
     private http = inject(HttpClient);
     private router = inject(Router);
-    loggedIn = new Subject<number | null>();
-    loggedIn$ = this.loggedIn.asObservable();
     isLoggingOut = signal<boolean>(false);
     url = environment.BASEURLLOGIN;
 
@@ -55,7 +53,6 @@ export class AuthService {
                         this.storeTokens(response);
                         this.isLoggingOut.set(false);
                     }),
-                    catchError((err) => throwError(() => err)),
                     finalize(() => {
                         this.refreshRequest$ = null;
                     }),
@@ -74,7 +71,6 @@ export class AuthService {
         this.refreshRequest$ = null;
         this.isLoggingOut.set(true);
         this.clearTokens();
-        this.loggedIn.next(null);
         this.router.navigate(['/login']);
     }
 
