@@ -58,7 +58,13 @@ const SOUTH_INDIAN_GRID: RasiCell[] = [
         row: 3,
         aliases: ['vruschika', 'vrishchika', 'scorpio'],
     },
-    { key: 'dhanu', label: 'Dha', col: 0, row: 3, aliases: ['dhanu', 'dhanus', 'sagittarius'] },
+    {
+        key: 'dhanu',
+        label: 'Dha',
+        col: 0,
+        row: 3,
+        aliases: ['dhanu', 'dhanus', 'dhanassu', 'sagittarius'],
+    },
     { key: 'makara', label: 'Mak', col: 0, row: 2, aliases: ['makara', 'capricorn'] },
     { key: 'kumbha', label: 'Kum', col: 0, row: 1, aliases: ['kumbha', 'aquarius'] },
 ];
